@@ -1,7 +1,7 @@
 {
   "environments": {
     "development": {
-      "enabled": true,
+      "enabled": false,
       "strategies": [
         {
           "disabled": false,
@@ -10,7 +10,8 @@
             "groupId": "pensiongap",
             "rollout": "100",
             "stickiness": "default"
-          }
+          },
+          "title": "Everyone"
         }
       ]
     },
