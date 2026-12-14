@@ -1,0 +1,28 @@
+{
+  "features": [
+    {
+      "dependencies": [],
+      "description": null,
+      "enabled": false,
+      "impressionData": false,
+      "name": "pensiongap",
+      "project": "bff",
+      "stale": false,
+      "strategies": [
+        {
+          "constraints": [],
+          "name": "flexibleRollout",
+          "parameters": {
+            "groupId": "pensiongap",
+            "rollout": "100",
+            "stickiness": "default"
+          }
+        }
+      ],
+      "type": "kill-switch",
+      "variants": []
+    }
+  ],
+  "segments": [],
+  "version": 2
+}
