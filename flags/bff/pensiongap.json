@@ -1,7 +1,7 @@
 {
   "environments": {
     "development": {
-      "enabled": false,
+      "enabled": true,
       "strategies": [
         {
           "disabled": false,
@@ -17,7 +17,18 @@
     },
     "production": {
       "enabled": false,
-      "strategies": []
+      "strategies": [
+        {
+          "disabled": false,
+          "name": "flexibleRollout",
+          "parameters": {
+            "groupId": "pensiongap",
+            "rollout": "100",
+            "stickiness": "default"
+          },
+          "title": "Everyone"
+        }
+      ]
     }
   },
   "impressionData": false,
