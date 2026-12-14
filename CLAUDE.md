@@ -7,6 +7,10 @@ flag state and opens a pull request. See README.md for the architecture and setu
 - `.github/workflows/unleash-sync.yml`: trigger (repository_dispatch, nightly cron, manual), export, PR
 - `scripts/export_flags.py`: Unleash Admin API → `flags/<project>/<flag>.json` (stdlib Python only)
 - `flags/`: generated; never hand-edit, the next sync overwrites it
+- `bootstrap/<environment>.json`: generated SDK bootstrap files (client API format), same rule
+- `java-demo/`: Spring Boot 3.5 bff-style REST app, Unleash Java SDK v12.3.3, bootstrap from the jar;
+  `BootstrapTest` checks offline answers match git. CI: `.github/workflows/java-demo.yml`
+- The company bff is a Spring Boot REST service; port `UnleashConfiguration` + `UnleashProperties` there
 
 ## Porting to the company environment (GitHub Enterprise Server, Unleash Enterprise self-hosted)
 1. The company runs **GitHub Enterprise Server**. Webhook URL becomes
