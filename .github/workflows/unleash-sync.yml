@@ -19,7 +19,9 @@ permissions:
 
 jobs:
   sync:
-    runs-on: ubuntu-latest
+    # GitHub Enterprise Server has no GitHub-hosted runners: set repo variable
+    # RUNNER_LABEL to your self-hosted runner's label (needs Python 3).
+    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
 

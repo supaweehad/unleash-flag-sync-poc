@@ -8,9 +8,15 @@ flag state and opens a pull request. See README.md for the architecture and setu
 - `scripts/export_flags.py`: Unleash Admin API → `flags/<project>/<flag>.json` (stdlib Python only)
 - `flags/`: generated; never hand-edit, the next sync overwrites it
 
-## Porting to the company environment (GitHub Enterprise, Unleash Enterprise self-hosted)
-1. GitHub Enterprise Server: webhook URL becomes `https://<ghe-host>/api/v3/repos/<org>/<repo>/dispatches`.
-   GitHub Enterprise Cloud keeps `https://api.github.com/...`.
+## Porting to the company environment (GitHub Enterprise Server, Unleash Enterprise self-hosted)
+1. The company runs **GitHub Enterprise Server**. Webhook URL becomes
+   `https://<ghes-host>/api/v3/repos/<org>/<repo>/dispatches`.
+   - No GitHub-hosted runners: register a self-hosted Linux runner with Python 3 and set the repo
+     variable `RUNNER_LABEL` to its label (the workflow falls back to `ubuntu-latest`).
+   - `actions/checkout` and `peter-evans/create-pull-request` come from github.com: enable GitHub
+     Connect, mirror them with `actions-sync`, or replace the PR step with `gh pr create`.
+   - If the server uses an internal CA, Unleash must trust it to call the API.
+   - Fine-grained tokens only on recent server versions; otherwise a classic `repo` token of a bot account.
 2. Use a GitHub App installation token or an org-approved fine-grained token, not a personal PAT.
    GitHub App tokens expire hourly, so a static Unleash header will not work with them: either use a
    fine-grained token owned by a bot/service account, or put a small relay (e.g. a function) in between
