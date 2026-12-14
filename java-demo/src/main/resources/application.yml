@@ -1,0 +1,20 @@
+server:
+  port: ${PORT:8080}
+
+unleash:
+  app-name: bff-unleash-demo
+  # Empty url or token = offline: the app answers from the bootstrap file only.
+  url: ${UNLEASH_URL:}
+  client-token: ${UNLEASH_CLIENT_TOKEN:}
+  environment: ${UNLEASH_ENVIRONMENT:development}
+  # Shipped inside the jar from ../bootstrap, kept current by the sync PRs.
+  bootstrap-file: ${UNLEASH_BOOTSTRAP_FILE:classpath:bootstrap/${unleash.environment}.json}
+  # The SDK prefers its own backup file over the bootstrap. Empty = a fresh temp file per start,
+  # so every start is a cold start and the demo shows the bootstrap at work.
+  backup-file: ${UNLEASH_BACKUP_FILE:}
+  fetch-interval-seconds: 5
+
+logging:
+  level:
+    io.getunleash: WARN
+    io.getunleash.repository.ToggleBootstrapFileProvider: INFO
