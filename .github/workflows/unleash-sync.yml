@@ -1,0 +1,76 @@
+name: Sync Unleash flags
+
+# Unleash webhook -> GitHub repository_dispatch -> this workflow -> pull request.
+on:
+  repository_dispatch:
+    types: [unleash-flag-changed]
+  schedule:
+    - cron: "0 3 * * *"   # nightly backstop: Unleash does not retry failed webhooks
+  workflow_dispatch: {}
+
+# Several flag changes in a row queue up instead of racing for the same branch.
+concurrency:
+  group: unleash-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The webhook is only a signal: the full current state is always read back
+      # from Unleash, so missed or out-of-order webhooks cannot corrupt the repo.
+      - name: Export flag state from Unleash
+        env:
+          UNLEASH_URL: ${{ secrets.UNLEASH_URL }}
+          UNLEASH_API_TOKEN: ${{ secrets.UNLEASH_API_TOKEN }}
+          UNLEASH_PROJECTS: ${{ vars.UNLEASH_PROJECTS }}
+        run: python3 scripts/export_flags.py
+
+      # Payload values go only into action inputs, never into a shell `run:` line,
+      # so text typed in Unleash cannot inject commands.
+      - name: Open or update the sync pull request
+        id: cpr
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: bot/unleash-sync      # one rolling PR, not one per click
+          delete-branch: true
+          add-paths: flags/**
+          commit-message: >-
+            chore(flags): sync from Unleash
+            (${{ github.event.client_payload.type || github.event_name }}
+            ${{ github.event.client_payload.project }}/${{ github.event.client_payload.flag }}
+            ${{ github.event.client_payload.environment }}
+            by ${{ github.event.client_payload.by || 'n/a' }})
+          title: "Sync feature flags from Unleash"
+          labels: unleash-sync
+          body: |
+            Automated sync of feature flag state from Unleash.
+
+            | | Latest trigger |
+            | --- | --- |
+            | Event | `${{ github.event.client_payload.type || github.event_name }}` |
+            | Project | `${{ github.event.client_payload.project || 'n/a' }}` |
+            | Flag | `${{ github.event.client_payload.flag || 'n/a' }}` |
+            | Environment | `${{ github.event.client_payload.environment || 'n/a' }}` |
+            | Changed by | `${{ github.event.client_payload.by || 'n/a' }}` |
+
+            Each commit on this branch is one sync; the commit messages list every change since the last merge.
+            Merging records the state in git. It does not change anything in Unleash.
+
+      - name: Summary
+        env:
+          PR_URL: ${{ steps.cpr.outputs.pull-request-url }}
+          PR_OP: ${{ steps.cpr.outputs.pull-request-operation }}
+        run: |
+          echo "### Unleash sync" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$PR_URL" ]; then
+            echo "Pull request ${PR_OP}: $PR_URL" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No flag changes; no pull request needed." >> "$GITHUB_STEP_SUMMARY"
+          fi

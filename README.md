@@ -1,0 +1,75 @@
+# Unleash → GitHub PR flag sync (POC)
+
+When someone changes a feature flag in Unleash, GitHub opens (or updates) a pull
+request that records the new flag state in `flags/<project>/<flag>.json`.
+
+```
+Flag changed in Unleash
+   │  Webhook integration (POST)
+   ▼
+GitHub REST API  /repos/<owner>/<repo>/dispatches   (event_type: unleash-flag-changed)
+   │
+   ▼
+GitHub Actions: .github/workflows/unleash-sync.yml
+   1. scripts/export_flags.py reads the full flag state from the Unleash Admin API
+   2. writes flags/<project>/<flag>.json (stable, sorted, no timestamps)
+   3. peter-evans/create-pull-request opens or updates the PR on branch bot/unleash-sync
+```
+
+Git is the record; Unleash stays the source of truth. Merging the PR changes nothing in Unleash.
+
+## Setup
+
+### 1. GitHub repository
+- Settings → Actions → General → Workflow permissions: **Read and write** and
+  **Allow GitHub Actions to create and approve pull requests**.
+- Secrets (Settings → Secrets and variables → Actions):
+  | Name | Value |
+  | --- | --- |
+  | `UNLEASH_URL` | Base URL of the instance, without `/api`, e.g. `https://eu.app.unleash-hosted.com/abcd1234` |
+  | `UNLEASH_API_TOKEN` | Unleash personal access token or service-account token (read access to the projects) |
+- Optional variable `UNLEASH_PROJECTS`: comma-separated project ids to sync (default: all).
+
+### 2. GitHub token for Unleash to call GitHub
+Fine-grained personal access token (or, in an enterprise, a GitHub App token):
+- Repository access: only this repository
+- Permission: **Contents: Read and write** (needed by `repository_dispatch`)
+
+### 3. Unleash webhook (Integrations → Webhook → Configure)
+| Field | Value |
+| --- | --- |
+| Webhook URL | `https://api.github.com/repos/<owner>/<repo>/dispatches` (GitHub Enterprise Server: `https://<host>/api/v3/repos/<owner>/<repo>/dispatches`) |
+| Content-Type | `application/json` |
+| Authorization | `Bearer <GitHub token from step 2>` |
+| Extra HTTP headers | `{"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "unleash-webhook"}` |
+| Body template | see below |
+| Events | `feature-created`, `feature-updated`, `feature-archived`, `feature-revived`, `feature-deleted`, `feature-stale-on`, `feature-stale-off`, `feature-environment-enabled`, `feature-environment-disabled`, `feature-strategy-add`, `feature-strategy-update`, `feature-strategy-remove`, `feature-environment-variants-updated`, `feature-variants-updated` |
+| Projects / Environments | leave empty for all, or narrow down |
+
+Body template:
+```json
+{
+  "event_type": "unleash-flag-changed",
+  "client_payload": {
+    "type": "{{event.type}}",
+    "project": "{{event.project}}",
+    "flag": "{{event.featureName}}",
+    "environment": "{{event.environment}}",
+    "by": "{{event.createdBy}}"
+  }
+}
+```
+
+### 4. Test
+- Without Unleash: `gh workflow run unleash-sync.yml`, or simulate the webhook:
+  `gh api repos/<owner>/<repo>/dispatches -f event_type=unleash-flag-changed -F "client_payload[flag]=test"`
+- End to end: toggle a flag in Unleash, then watch **Actions** and **Pull requests**.
+
+## Design notes
+- **Idempotent:** the webhook is only a trigger; every run re-reads the full state, so lost or
+  out-of-order webhooks cannot corrupt the repo. The nightly cron catches missed webhooks.
+- **One rolling PR:** fixed branch `bot/unleash-sync`; a burst of changes becomes commits on one PR.
+- **No-op safe:** if nothing changed, no PR is opened.
+- **Injection safe:** webhook payload values are used only as action inputs, never in shell lines.
+- **No loops:** nothing here writes back to Unleash. If you add a git → Unleash direction later,
+  skip events made by that pipeline's own token.
