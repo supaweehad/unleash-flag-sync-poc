@@ -1,0 +1,38 @@
+name: Java demo (bootstrap check)
+
+# Builds the Java demo with the bootstrap files from this commit and runs it offline:
+# the app must answer from the bootstrap file alone, with the same flag state git records.
+on:
+  push:
+    branches: [main]
+    paths: [java-demo/**, bootstrap/**, .github/workflows/java-demo.yml]
+  workflow_dispatch: {}
+
+jobs:
+  demo:
+    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Build
+        run: mvn -B -q -f java-demo/pom.xml package
+
+      - name: Run offline from bootstrap, expecting the state recorded in git
+        env:
+          FLAG: pensiongap
+          UNLEASH_ENVIRONMENT: development
+          RUN_SECONDS: "5"
+        run: |
+          if [ ! -f "bootstrap/$UNLEASH_ENVIRONMENT.json" ]; then
+            echo "::warning::bootstrap/$UNLEASH_ENVIRONMENT.json not generated yet; run the Unleash sync and merge its PR"
+            exit 0
+          fi
+          expected=$(jq -r --arg f "$FLAG" '.features[] | select(.name == $f) | .enabled' "bootstrap/$UNLEASH_ENVIRONMENT.json")
+          echo "bootstrap/$UNLEASH_ENVIRONMENT.json says $FLAG enabled=$expected"
+          EXPECT="$expected" java -jar java-demo/target/unleash-java-demo-1.0.0.jar

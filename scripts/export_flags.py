@@ -112,6 +112,60 @@ def flag(project, name):
     return out
 
 
+# --- SDK bootstrap files -------------------------------------------------------
+# bootstrap/<environment>.json is in the client API format (/api/client/features)
+# that server-side SDKs read at startup, e.g. the Java SDK's ToggleBootstrapFileProvider.
+BOOTSTRAP_DIR = os.environ.get("BOOTSTRAP_DIR", "bootstrap")
+
+
+def client_feature(f, env_name):
+    env = f["environments"].get(env_name)
+    if env is None:
+        return None
+    strategies = []
+    for s in env["strategies"]:
+        if s.get("disabled"):
+            continue  # the client API leaves disabled strategies out
+        cs = {"name": s["name"], "parameters": s.get("parameters", {}), "constraints": s.get("constraints", [])}
+        for key in ("segments", "variants"):
+            if s.get(key):
+                cs[key] = s[key]
+        strategies.append(cs)
+    return {
+        "name": f["name"],
+        "project": f["project"],
+        "type": f.get("type", "release"),
+        "description": f.get("description"),
+        "enabled": env["enabled"],
+        "stale": f["stale"],
+        "impressionData": f["impressionData"],
+        "strategies": strategies,
+        "variants": env.get("variants", f.get("variants", [])),
+        "dependencies": [],
+    }
+
+
+def write_bootstrap(flags):
+    env_names = sorted({e for f in flags for e in f["environments"]})
+    used = {sid for f in flags for e in f["environments"].values() for s in e["strategies"] for sid in s.get("segments", [])}
+    segments = []
+    if used:
+        for seg in get("/api/admin/segments").get("segments", []):
+            if seg["id"] in used:
+                segments.append({"id": seg["id"], "name": seg.get("name"),
+                                 "constraints": [constraint(c) for c in seg.get("constraints") or []]})
+        segments.sort(key=lambda s: s["id"])
+    shutil.rmtree(BOOTSTRAP_DIR, ignore_errors=True)
+    os.makedirs(BOOTSTRAP_DIR, exist_ok=True)
+    for env_name in env_names:
+        features = [cf for cf in (client_feature(f, env_name) for f in flags) if cf]
+        doc = {"version": 2, "features": sorted(features, key=lambda x: x["name"]), "segments": segments}
+        with open(os.path.join(BOOTSTRAP_DIR, f"{env_name}.json"), "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(doc, fh, indent=2, sort_keys=True, ensure_ascii=False)
+            fh.write("\n")
+    print(f"Wrote SDK bootstrap files for {', '.join(env_names) or 'no environments'} to {BOOTSTRAP_DIR}/")
+
+
 def main():
     projects = PROJECTS or list_projects()
     if PROJECTS:
@@ -121,13 +175,16 @@ def main():
         shutil.rmtree(OUT, ignore_errors=True)
 
     total = 0
+    all_flags = []
     for project in projects:
         names = list_flag_names(project)
         folder = os.path.join(OUT, project)
         os.makedirs(folder, exist_ok=True)
         for name in names:
+            data = flag(project, name)
+            all_flags.append(data)
             with open(os.path.join(folder, f"{name}.json"), "w", encoding="utf-8", newline="\n") as fh:
-                json.dump(flag(project, name), fh, indent=2, sort_keys=True, ensure_ascii=False)
+                json.dump(data, fh, indent=2, sort_keys=True, ensure_ascii=False)
                 fh.write("\n")
         # Keep empty projects visible in git.
         if not names:
@@ -135,6 +192,7 @@ def main():
         print(f"{project}: {len(names)} flag(s)")
         total += len(names)
     print(f"Exported {total} flag(s) from {len(projects)} project(s) to {OUT}/")
+    write_bootstrap(all_flags)
 
 
 if __name__ == "__main__":
