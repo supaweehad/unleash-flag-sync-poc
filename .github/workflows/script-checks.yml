@@ -1,7 +1,8 @@
 name: Script checks
 
-# Compiles the Python scripts and runs their --help on Linux and macOS
-# (the company's developers use macOS).
+# Compiles the Python scripts and runs the webhook setup script's --help.
+# Runs on the same runner as the other workflows (repo variable RUNNER_LABEL);
+# GitHub Enterprise Server has no GitHub-hosted runners such as macos-latest.
 on:
   push:
     branches: [main]
@@ -10,10 +11,7 @@ on:
 
 jobs:
   check:
-    strategy:
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
       - name: Compile and show help
