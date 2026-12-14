@@ -1,0 +1,27 @@
+{
+  "environments": {
+    "development": {
+      "enabled": true,
+      "strategies": [
+        {
+          "disabled": false,
+          "name": "flexibleRollout",
+          "parameters": {
+            "groupId": "pensiongap",
+            "rollout": "100",
+            "stickiness": "default"
+          }
+        }
+      ]
+    },
+    "production": {
+      "enabled": false,
+      "strategies": []
+    }
+  },
+  "impressionData": false,
+  "name": "pensiongap",
+  "project": "bff",
+  "stale": false,
+  "type": "kill-switch"
+}
