@@ -63,12 +63,14 @@ $addon = @{
         bodyTemplate  = $bodyTemplate
     }
     events      = @(
-        'feature-created', 'feature-updated', 'feature-metadata-updated', 'feature-type-updated',
-        'feature-project-change', 'feature-archived', 'feature-revived', 'feature-deleted',
+        # The Webhook integration rejects feature-type-updated, feature-deleted and
+        # feature-environment-variants-updated; the nightly run catches those changes.
+        'feature-created', 'feature-updated', 'feature-metadata-updated',
+        'feature-project-change', 'feature-archived', 'feature-revived',
         'feature-stale-on', 'feature-stale-off',
         'feature-environment-enabled', 'feature-environment-disabled',
         'feature-strategy-add', 'feature-strategy-update', 'feature-strategy-remove',
-        'feature-variants-updated', 'feature-environment-variants-updated'
+        'feature-variants-updated'
     )
     projects     = @()
     environments = @()

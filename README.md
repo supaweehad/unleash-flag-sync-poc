@@ -43,7 +43,7 @@ Fine-grained personal access token (or, in an enterprise, a GitHub App token):
 | Authorization | `Bearer <GitHub token from step 2>` |
 | Extra HTTP headers | `{"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "unleash-webhook"}` |
 | Body template | see below |
-| Events | `feature-created`, `feature-updated`, `feature-archived`, `feature-revived`, `feature-deleted`, `feature-stale-on`, `feature-stale-off`, `feature-environment-enabled`, `feature-environment-disabled`, `feature-strategy-add`, `feature-strategy-update`, `feature-strategy-remove`, `feature-environment-variants-updated`, `feature-variants-updated` |
+| Events | `feature-created`, `feature-updated`, `feature-metadata-updated`, `feature-project-change`, `feature-archived`, `feature-revived`, `feature-stale-on`, `feature-stale-off`, `feature-environment-enabled`, `feature-environment-disabled`, `feature-strategy-add`, `feature-strategy-update`, `feature-strategy-remove`, `feature-variants-updated` (the Webhook integration rejects `feature-type-updated`, `feature-deleted` and `feature-environment-variants-updated`; the nightly run catches those) |
 | Projects / Environments | leave empty for all, or narrow down |
 
 Body template:
