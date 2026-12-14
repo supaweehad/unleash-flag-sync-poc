@@ -12,19 +12,17 @@ For the Unleash admin (no GitHub admin rights needed), on macOS, optionally with
 `UNLEASH_HOST`, `GHES_HOST`, `REPO` (`<org>/<repo>`), Unleash project and environment to start with, `JIRA_KEY`.
 
 ## Step 1. Push the code to the company repo
-After the platform team has created the repo and given you write access (their step 1):
+After the platform team has created the repo and given you write access (their step 1).
+Start from the handover zip (`unleash-flag-sync-handover.zip`, no git history):
 ```
-git clone <this POC repository or the zip you were given> unleash-flag-sync
-cd unleash-flag-sync
-git remote set-url origin https://<GHES_HOST>/<REPO>.git
+mkdir unleash-flag-sync && cd unleash-flag-sync
+unzip ~/Downloads/unleash-flag-sync-handover.zip
+# The POC's flag state comes from a personal trial: start clean from the company Unleash
+rm -rf unleash/flags unleash/bootstrap
+git init -b main && git add -A && git commit -m "Unleash to GitHub PR flag sync (from POC)"
+git remote add origin https://<GHES_HOST>/<REPO>.git
 git push -u origin main
 ```
-`unleash/flags/` and `unleash/bootstrap/` hold the POC's flag state; delete both folders before the
-first push so the first sync starts clean from the company Unleash:
-```
-git rm -r -q unleash/flags unleash/bootstrap && git commit -m "Start with empty flag state"
-```
-
 **Jira update:** `Unleash step 1 done: code pushed to <REPO> (commit <sha>).`
 
 ## Step 2. Read-only token for GitHub Actions
