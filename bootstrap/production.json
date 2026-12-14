@@ -1,0 +1,18 @@
+{
+  "features": [
+    {
+      "dependencies": [],
+      "description": null,
+      "enabled": false,
+      "impressionData": false,
+      "name": "pensiongap",
+      "project": "bff",
+      "stale": false,
+      "strategies": [],
+      "type": "kill-switch",
+      "variants": []
+    }
+  ],
+  "segments": [],
+  "version": 2
+}
