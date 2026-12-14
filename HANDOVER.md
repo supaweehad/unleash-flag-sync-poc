@@ -2,6 +2,7 @@
 
 This repository is the complete handover of the **Unleash → GitHub PR flag sync** POC.
 Everything needed is in this repo; no external links are required.
+Public source: https://github.com/supaweehad/unleash-flag-sync-poc
 
 | Read | For |
 | --- | --- |

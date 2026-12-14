@@ -13,10 +13,12 @@ For the Unleash admin (no GitHub admin rights needed), on macOS, optionally with
 
 ## Step 1. Push the code to the company repo
 After the platform team has created the repo and given you write access (their step 1).
-Start from the handover zip (`unleash-flag-sync-handover.zip`, no git history):
+Start from the public POC repo's files, without its git history
+(source: https://github.com/supaweehad/unleash-flag-sync-poc):
 ```
 mkdir unleash-flag-sync && cd unleash-flag-sync
-unzip ~/Downloads/unleash-flag-sync-handover.zip
+curl -sSL https://github.com/supaweehad/unleash-flag-sync-poc/archive/refs/heads/main.tar.gz | tar -xz --strip-components=1
+# or, from the handover zip: unzip ~/Downloads/unleash-flag-sync-handover.zip
 # The POC's flag state comes from a personal trial: start clean from the company Unleash
 rm -rf unleash/flags unleash/bootstrap
 git init -b main && git add -A && git commit -m "Unleash to GitHub PR flag sync (from POC)"
