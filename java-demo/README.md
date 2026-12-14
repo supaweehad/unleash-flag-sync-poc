@@ -48,12 +48,15 @@ curl http://localhost:8080/api/flags/pensiongap
 curl -i -H "X-User-Id: alice" http://localhost:8080/api/pension-gap
 ```
 
-**Live** (bootstrap first, then Unleash), PowerShell:
+**Live** (bootstrap first, then Unleash), macOS / Linux:
 ```
-$env:UNLEASH_URL = "https://eu.app.getunleash.io/<instance>"
-$env:UNLEASH_CLIENT_TOKEN = "<backend token for development>"
+export UNLEASH_URL="https://<unleash-host>"
+export UNLEASH_CLIENT_TOKEN="<backend token for development>"
 java -jar java-demo/target/bff-unleash-demo.jar
 ```
+Windows PowerShell: `$env:UNLEASH_URL = "..."` and `$env:UNLEASH_CLIENT_TOKEN = "..."` instead of `export`.
+
+On macOS, JDK 17 and Maven: `brew install openjdk@17 maven` (or your company's standard JDK).
 Toggle `pensiongap` in Unleash: within about 5 seconds `/api/pension-gap` switches between 200 and 404,
 `/api/flags/pensiongap` shows `"source": "Unleash server (live)"`, and a sync PR records the change.
 

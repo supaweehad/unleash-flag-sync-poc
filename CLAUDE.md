@@ -11,6 +11,15 @@ flag state and opens a pull request. See README.md for the architecture and setu
 - `java-demo/`: Spring Boot 3.5 bff-style REST app, Unleash Java SDK v12.3.3, bootstrap from the jar;
   `BootstrapTest` checks offline answers match git. CI: `.github/workflows/java-demo.yml`
 - The company bff is a Spring Boot REST service; port `UnleashConfiguration` + `UnleashProperties` there
+- `scripts/setup_unleash_webhook.py` (macOS/Linux/Windows) and `scripts/setup-unleash-webhook.ps1` (Windows):
+  create the Unleash webhook; need only Unleash admin + the GitHub bot token
+- `docs/platform-team-request.md`: what the GitHub admins must set up (ready to send as a ticket)
+
+## Company context
+- Developers use **macOS**: give shell commands for zsh/bash, not PowerShell.
+- The requester is an **Unleash admin but not a GitHub admin**: anything needing GitHub repo/org admin
+  (repo settings, secrets, runners, Actions policy, bot tokens) goes to the platform team via
+  `docs/platform-team-request.md`. Do not assume the user can change GitHub settings.
 
 ## Porting to the company environment (GitHub Enterprise Server, Unleash Enterprise self-hosted)
 1. The company runs **GitHub Enterprise Server**. Webhook URL becomes

@@ -22,9 +22,21 @@ Git is the record; Unleash stays the source of truth. Merging the PR changes not
 
 ## Setup
 
+Who does what in the company (GitHub Enterprise Server, macOS):
+- **Platform team (GitHub admin):** steps 1 and 2, plus a self-hosted runner, the actions the
+  workflows use, and the network path. Ready-to-send request: [docs/platform-team-request.md](docs/platform-team-request.md).
+- **Unleash admin:** step 3, by script:
+  ```
+  python3 scripts/setup_unleash_webhook.py --repo <org>/<repo> \
+      --github-api-url https://<ghes-host>/api/v3 --project <project> --environment <env>
+  ```
+  (Windows: `scripts\setup-unleash-webhook.ps1` with the same options.)
+
 ### 1. GitHub repository
 - Settings → Actions → General → Workflow permissions: **Read and write** and
   **Allow GitHub Actions to create and approve pull requests**.
+- Self-hosted runner (GitHub Enterprise Server has no GitHub-hosted runners): set repo variable
+  `RUNNER_LABEL` to its label. It needs Python 3, and JDK 17 + Maven for the Java demo check.
 - Secrets (Settings → Secrets and variables → Actions):
   | Name | Value |
   | --- | --- |
@@ -33,11 +45,14 @@ Git is the record; Unleash stays the source of truth. Merging the PR changes not
 - Optional variable `UNLEASH_PROJECTS`: comma-separated project ids to sync (default: all).
 
 ### 2. GitHub token for Unleash to call GitHub
-Fine-grained personal access token (or, in an enterprise, a GitHub App token):
+Fine-grained token of a bot account (classic `repo` scope if fine-grained tokens are not available):
 - Repository access: only this repository
 - Permission: **Contents: Read and write** (needed by `repository_dispatch`)
 
 ### 3. Unleash webhook (Integrations → Webhook → Configure)
+`scripts/setup_unleash_webhook.py` sets all of this; by hand:
+
+
 | Field | Value |
 | --- | --- |
 | Webhook URL | `https://api.github.com/repos/<owner>/<repo>/dispatches` (GitHub Enterprise Server: `https://<host>/api/v3/repos/<owner>/<repo>/dispatches`) |

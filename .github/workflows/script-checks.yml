@@ -1,0 +1,23 @@
+name: Script checks
+
+# Compiles the Python scripts and runs their --help on Linux and macOS
+# (the company's developers use macOS).
+on:
+  push:
+    branches: [main]
+    paths: [scripts/**, .github/workflows/script-checks.yml]
+  workflow_dispatch: {}
+
+jobs:
+  check:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and show help
+        run: |
+          python3 --version
+          python3 -m py_compile scripts/export_flags.py scripts/setup_unleash_webhook.py
+          python3 scripts/setup_unleash_webhook.py --help
