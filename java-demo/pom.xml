@@ -48,7 +48,7 @@
             <!-- Bootstrap files kept current by the Unleash-to-GitHub sync PRs ship inside the jar,
                  readable as classpath:bootstrap/<environment>.json -->
             <resource>
-                <directory>${project.basedir}/../bootstrap</directory>
+                <directory>${project.basedir}/../unleash/bootstrap</directory>
                 <targetPath>bootstrap</targetPath>
             </resource>
         </resources>

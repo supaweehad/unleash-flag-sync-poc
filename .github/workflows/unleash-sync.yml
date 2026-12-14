@@ -43,8 +43,8 @@ jobs:
           branch: bot/unleash-sync      # one rolling PR, not one per click
           delete-branch: true
           add-paths: |
-            flags/**
-            bootstrap/**
+            unleash/flags/**
+            unleash/bootstrap/**
           commit-message: >-
             chore(flags): sync from Unleash
             (${{ github.event.client_payload.type || github.event_name }}

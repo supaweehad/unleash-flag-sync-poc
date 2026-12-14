@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Export Unleash feature flag state to JSON files, one file per flag.
 
-Output: <OUTPUT_DIR>/<project>/<flag>.json, keys sorted, volatile fields
+Output: <OUTPUT_DIR>/<project>/<flag>.json (default unleash/flags), keys sorted, volatile fields
 (ids, timestamps, last-seen, metrics) left out, so a diff shows only real
 configuration changes. Each run rebuilds the folder from scratch, so archived
 or deleted flags disappear from the repo too.
@@ -12,7 +12,8 @@ Environment variables:
   UNLEASH_API_TOKEN  Admin API token: personal access token or service
                      account token with read access to the projects.
   UNLEASH_PROJECTS   Optional comma-separated project ids. Default: all.
-  OUTPUT_DIR         Optional. Default: flags
+  OUTPUT_DIR         Optional. Default: unleash/flags
+  BOOTSTRAP_DIR      Optional. Default: unleash/bootstrap
 
 Standard library only, so it runs on any runner with Python 3.8+.
 """
@@ -28,7 +29,7 @@ BASE = os.environ["UNLEASH_URL"].strip().rstrip("/")
 if BASE.endswith("/api"):
     BASE = BASE[: -len("/api")]
 TOKEN = os.environ["UNLEASH_API_TOKEN"].strip()
-OUT = os.environ.get("OUTPUT_DIR", "flags")
+OUT = os.environ.get("OUTPUT_DIR", "unleash/flags")
 PROJECTS = [p.strip() for p in os.environ.get("UNLEASH_PROJECTS", "").split(",") if p.strip()]
 
 
@@ -113,9 +114,9 @@ def flag(project, name):
 
 
 # --- SDK bootstrap files -------------------------------------------------------
-# bootstrap/<environment>.json is in the client API format (/api/client/features)
+# unleash/bootstrap/<environment>.json is in the client API format (/api/client/features)
 # that server-side SDKs read at startup, e.g. the Java SDK's ToggleBootstrapFileProvider.
-BOOTSTRAP_DIR = os.environ.get("BOOTSTRAP_DIR", "bootstrap")
+BOOTSTRAP_DIR = os.environ.get("BOOTSTRAP_DIR", "unleash/bootstrap")
 
 
 def client_feature(f, env_name):

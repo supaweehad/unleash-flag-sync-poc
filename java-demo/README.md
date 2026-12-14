@@ -13,9 +13,9 @@ Both read the user from the `X-User-Id` header and pass it to Unleash as `userId
 How it ties into the sync:
 
 ```
-Flag changed in Unleash ──► sync PR updates flags/ and bootstrap/<env>.json ──► merge
+Flag changed in Unleash ──► sync PR updates unleash/flags/ and unleash/bootstrap/ ──► merge
                                                                                  │
-Maven build packs bootstrap/<env>.json into the jar  ◄───────────────────────────┘
+Maven build packs unleash/bootstrap/<env>.json into the jar ◄─────────────────────┘
                                                                                  │
 App starts: answers from the bootstrap at once (even if Unleash is down),
 then switches to live state once it reaches Unleash.
@@ -71,7 +71,7 @@ type **Backend** (Client in older versions), environment **development**.
 
 ## Taking it to the company bff
 - Copy `UnleashConfiguration`, `UnleashProperties` and the `unleash:` block of `application.yml`.
-- Add the `../bootstrap` resource block from `pom.xml` (or copy the bootstrap file into the bff repo
+- Add the `../unleash/bootstrap` resource block from `pom.xml` (or copy the bootstrap file into the bff repo
   in the sync workflow) so the jar ships the latest flag state.
 - Set `UNLEASH_BACKUP_FILE` to a fixed writable path; the SDK prefers its backup over the bootstrap,
   and the bootstrap covers cold starts on new containers.

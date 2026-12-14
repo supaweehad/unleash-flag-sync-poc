@@ -1,7 +1,8 @@
 # Unleash → GitHub PR flag sync (POC)
 
 When someone changes a feature flag in Unleash, GitHub opens (or updates) a pull
-request that records the new flag state in `flags/<project>/<flag>.json`.
+request that records the new flag state in `unleash/flags/<project>/<flag>.json`,
+plus SDK bootstrap files in `unleash/bootstrap/<environment>.json`.
 
 ```
 Flag changed in Unleash
@@ -12,7 +13,8 @@ GitHub REST API  /repos/<owner>/<repo>/dispatches   (event_type: unleash-flag-ch
    ▼
 GitHub Actions: .github/workflows/unleash-sync.yml
    1. scripts/export_flags.py reads the full flag state from the Unleash Admin API
-   2. writes flags/<project>/<flag>.json (stable, sorted, no timestamps)
+   2. writes unleash/flags/<project>/<flag>.json (stable, sorted, no timestamps)
+      and unleash/bootstrap/<environment>.json (Java SDK bootstrap format)
    3. peter-evans/create-pull-request opens or updates the PR on branch bot/unleash-sync
 ```
 

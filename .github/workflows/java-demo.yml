@@ -5,7 +5,7 @@ name: Java demo (Spring Boot + bootstrap)
 on:
   push:
     branches: [main]
-    paths: [java-demo/**, bootstrap/**, .github/workflows/java-demo.yml]
+    paths: [java-demo/**, unleash/bootstrap/**, .github/workflows/java-demo.yml]
   workflow_dispatch: {}
 
 jobs:
