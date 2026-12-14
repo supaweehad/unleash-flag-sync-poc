@@ -1,5 +1,7 @@
 # Unleash → GitHub PR flag sync (POC)
 
+> **Handover:** start with [HANDOVER.md](HANDOVER.md).
+
 When someone changes a feature flag in Unleash, GitHub opens (or updates) a pull
 request that records the new flag state in `unleash/flags/<project>/<flag>.json`,
 plus SDK bootstrap files in `unleash/bootstrap/<environment>.json`.
@@ -24,7 +26,7 @@ Git is the record; Unleash stays the source of truth. Merging the PR changes not
 
 Who does what in the company (GitHub Enterprise Server, macOS):
 - **Platform team (GitHub admin):** steps 1 and 2, plus a self-hosted runner, the actions the
-  workflows use, and the network path. Ready-to-send request: [docs/platform-team-request.md](docs/platform-team-request.md).
+  workflows use, and the network path. Runbook: [docs/platform-team-runbook.md](docs/platform-team-runbook.md); Jira ticket: [docs/jira-ticket.md](docs/jira-ticket.md).
 - **Unleash admin:** step 3, by script:
   ```
   python3 scripts/setup_unleash_webhook.py --repo <org>/<repo> \

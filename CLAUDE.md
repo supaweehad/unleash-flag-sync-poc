@@ -13,13 +13,13 @@ flag state and opens a pull request. See README.md for the architecture and setu
 - The company bff is a Spring Boot REST service; port `UnleashConfiguration` + `UnleashProperties` there
 - `scripts/setup_unleash_webhook.py` (macOS/Linux/Windows) and `scripts/setup-unleash-webhook.ps1` (Windows):
   create the Unleash webhook; need only Unleash admin + the GitHub bot token
-- `docs/platform-team-request.md`: what the GitHub admins must set up (ready to send as a ticket)
+- `HANDOVER.md`: start page; `docs/overview.md`, `docs/jira-ticket.md`, `docs/platform-team-runbook.md`, `docs/unleash-admin-runbook.md`
 
 ## Company context
 - Developers use **macOS**: give shell commands for zsh/bash, not PowerShell.
 - The requester is an **Unleash admin but not a GitHub admin**: anything needing GitHub repo/org admin
   (repo settings, secrets, runners, Actions policy, bot tokens) goes to the platform team via
-  `docs/platform-team-request.md`. Do not assume the user can change GitHub settings.
+  `docs/platform-team-runbook.md` and the Jira ticket. Do not assume the user can change GitHub settings.
 
 ## Porting to the company environment (GitHub Enterprise Server, Unleash Enterprise self-hosted)
 1. The company runs **GitHub Enterprise Server**. Webhook URL becomes
